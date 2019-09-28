@@ -1,38 +1,83 @@
-The Identifiers.AspNetCore library solves the problem of using int or guid as a Id. An Id should be represented by a special type. This library gives you the Identifier type.
+Identifiers.AspNetCore
+======================
+[![NuGet](https://img.shields.io/nuget/dt/Identifiers.AspNetCore.svg)](https://www.nuget.org/packages/Identifiers.AspNetCore) 
+[![NuGet](https://img.shields.io/nuget/vpre/Identifiers.AspNetCore.svg)](https://www.nuget.org/packages/Identifiers.AspNetCore)
 
-Before creating this type I was reading some great articles which helped me a lot.
+### Summary
 
-https://andrewlock.net/using-strongly-typed-entity-ids-to-avoid-primitive-obsession-part-1/
-https://www.martinfowler.com/bliki/ValueObject.html
-https://lostechies.com/jimmybogard/2007/12/03/dealing-with-primitive-obsession/
+The Identifiers.AspNetCore library is an extension on [Identifiers](https://github.com/HenkKin/Identifiers/).
 
 This library is Cross-platform, supporting `netstandard2.1`.
 
-## Setting up
 
-Install via NuGet first:
-`Install-Package Identifiers`
+### Installing Identifiers.AspNetCore
 
-Identifiers has no dependencies. 
+You should install [Identifiers.AspNetCore with NuGet](https://www.nuget.org/packages/Identifiers.AspNetCore):
+
+    Install-Package Identifiers.AspNetCore
+
+Or via the .NET Core command line interface:
+
+    dotnet add package Identifiers.AspNetCore
+
+Either commands, from Package Manager Console or .NET Core CLI, will download and install Identifiers.AspNetCore and all required dependencies.
+
+### Dependencies
+
+- [Identifiers](https://www.nuget.org/packages/Identifiers/)
+- [Microsoft.AspNetCore.Mvc.NewtonsoftJson](https://www.nuget.org/packages/Microsoft.AspNetCore.Mvc.NewtonsoftJson/)
+
+### Usage
+
+If you're using ASP.NET Core and you want to use this Identifier type in your models, then you can use [Identifiers.AspNetCore](https://github.com/HenkKin/Identifiers.AspNetCore/) package which includes a `IServiceCollection.AddIdentifiers<[InternalClrType:short|int|long|Guid]>()` extension method, allowing you to register all needed RouteConstraints, ModelBinders and JsonConverters.
 
 To use it:
 
 ```csharp
-using Identifiers;
+...
+using Identifiers.AspNetCore;
 
-public class Order
+public class Startup
 {
-    public Identifier Id { get; set; }
+    ...
+    
+    // This method gets called by the runtime. Use this method to add services to the container.
+    public void ConfigureServices(IServiceCollection services)
+    {
+        ...
+        services.AddIdentifiers<short|int|long|Guid>();
+        ...
+    }
+    
     ...
 ```
 
-### ASP.NET Core
+### Using NSwag
 
-If you're using ASP.NET Core and you want to use this Identifier type in your models, then you can use [Identifiers.AspNetCore](https://github.com/HenkKin/Identifiers.AspNetCore/) package which includes a `IServiceCollection.AddIdentifiers<[InternalClrType:short|int|long|Guid]>()` extension method, allowing you to register all needed RouteConstraints, ModelBinders and JsonConverters.
+If you're using [NSwag](https://github.com/RicoSuter/NSwag/) and you want to use this `Identifier` type in your models. Then you have to choose how to expose your `Identifier` types. Below an example if you want to expose your `Identifier` type as `string`:
 
-### EntityFrameworkCore
+```csharp
+...
+using Identifiers;
 
-If you're using EntityFrameworkCore and you want to use this Identifier type in your entities, then you can use [Identifiers.EntityFrameworkCore](https://github.com/HenkKin/Identifiers.EntityFrameworkCore/) package which includes a `DbContextOptionsBuilder.UseIdentifiers<[InternalClrType:short|int|long|Guid]>()` extension method, allowing you to register all needed IValueConverterSelectors and IMigrationsAnnotationProviders. 
-It also includes a `PropertyBuilder<Identifier>.IdentifierValueGeneratedOnAdd()` extension method, allowing you to register all needed configuration to use SqlServerValueGenerationStrategy.IdentityColumn. 
+public class Startup
+{
+    ...
+    
+    // This method gets called by the runtime. Use this method to add services to the container.
+    public void ConfigureServices(IServiceCollection services)
+    {
+        ...
+        services.AddSwaggerDocument(settings =>
+        {
+            settings.Title = "Your Service";
+            ...
+            settings.TypeMappers.Add(new PrimitiveTypeMapper(typeof(Identifier), s => s.Type = JsonObjectType.String));
+        });
+        ...
+    }
+    
+    ...
+```
 
 
